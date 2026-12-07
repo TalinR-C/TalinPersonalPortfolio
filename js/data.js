@@ -16,6 +16,14 @@ window.DATA = {
       { label: "Focus", value: "Product development and product direction" },
       { label: "Builds with", value: "Swift, Python, FlutterFlow, C++, and AI coding tools" }
     ],
+    // The skill row right under the headline, after Talin's reference: an icon, the skill, and its tools.
+    // `projects` are project ids; hovering or tapping a skill shows them as links.
+    focus: [
+      { title: "Product & specs", icon: "doc", tools: ["User research", "PRDs", "Specs"], projects: ["elev8ed", "placement"] },
+      { title: "Spec-driven development", icon: "spark", tools: ["Coding agents", "Code review", "Testing"], projects: ["elev8ed"] },
+      { title: "iOS apps", icon: "phone", tools: ["Swift", "SwiftUI", "WidgetKit"], projects: ["elev8ed", "bikebike"] },
+      { title: "Applied ML", icon: "model", tools: ["Python", "PyTorch", "Signal processing"], projects: ["ecg"] }
+    ],
     // The About section: three numbered items.
     about: [
       { title: "Study", text: "I study Computer Science at RMIT University. The part I enjoy most is working out what a product should do and how people will use it, which is why I want to work in product development." },
@@ -73,61 +81,74 @@ window.DATA = {
     {
       id: "elev8ed",
       title: "Elevated",
-      kind: "Self-improvement app for iPhone",
+      kind: "Habit and focus app for iPhone",
       type: "Personal project",
       years: "2024 to now",
       span: "January 2024 to now",
       cover: "assets/projects/Elev8edLogo.png",
-      summary: "A self-improvement app for iPhone: set a goal, do its habits each day, and review what worked every week.",
-      does: "Elevated turns a goal into a campaign. You choose up to two habits for it, each with an if-then plan and something to set up the night before, and tick them off each day in the Arena. Every seven days you look back at what worked, then keep, adjust or drop each habit. Progress shows on a mountain map, and every habit done adds to the armour of the attribute it builds.",
-      did: "I research, design and build it myself. The first version, made in FlutterFlow, launched publicly three times. In 2026 I rebuilt it natively in SwiftUI, from new research through paper lo-fi and Figma designs, and I'm now testing it with real users on TestFlight.",
+      // The project page header: a small poster with the app icon, the one-line message and the four tabs.
+      poster: {
+        icon: "assets/projects/elevated-icon.png",
+        line: "Take back control, and become who you want to be, one small proof at a time.",
+        shots: ["assets/projects/elevated-arena.png", "assets/projects/elevated-journey.png", "assets/projects/elevated-kit.png", "assets/projects/elevated-sword.png"]
+      },
+      summary: "An iPhone app for young men who want more control over what they do: pick who you want to become, build habits toward a Goal a week at a time, and see what your phone does to your focus.",
+      does: "Elevated starts with who you want to become: Clarity for the mind, Strength for the body or Discipline for the foundation. You set a Goal in your own words and up to two habits for it, each with an if-then and something to set up the night before, and tick them off in the Arena. Every seven days a Phase ends: you look back at what worked, then keep, adjust or drop each habit. The Journey shows each Goal as a road of Phases. Each habit done is a mark, and every ten marks forge a plate of armour on your Knight in the Kit. The Sword uses Screen Time: it puts a Shield over the apps you pick, and its Sharpness drops when you use them and rises when you stay off them or do hard things.",
+      did: "I research, design and build it myself. The first version, made in FlutterFlow, launched publicly three times. In 2026 I started again from new research, designed it on paper and in Figma, and built it natively in SwiftUI, with coding agents working from my specs. It has gone through several rounds of TestFlight builds with testers, and I'm submitting it to the App Store.",
       product: "iOS app",
       role: "Solo founder: product, design and build",
       team: "Solo",
       link: { label: "Open the Elevated site", href: "https://elev8edapp.github.io/Elev8edApp/" },
       abstract: [
-        "Elevated is for young men moving into a life they run themselves, with big ambitions and a history of starting and falling off. Its rules come from that: no streaks, because a missed day should be something to learn from rather than a source of guilt, and no comparing one user with another.",
-        "The first version, built in FlutterFlow and Firebase from 2024, launched publicly three times and passed 75 downloads. In March 2026 I started again with new research, then designed and prototyped the new version, partly as my solo challenge at the Apple Developer Academy, and built it in SwiftUI with home-screen widgets, reminders and analytics. It is now in testing: I watch people use it, fix what confuses them, and send each new build out on TestFlight."
+        "Elevated is for young men aged 15 to 25 who feel stuck between who they are and who they believe they could become. They know what they want, but keep failing to act on it, through procrastination, their phone or habits that don't last, and every time it happens they trust themselves a little less.",
+        "The app rebuilds that trust in small steps. You choose who you want to become, prove it with a few daily habits toward a Goal, adjust them each week instead of starting over, and keep your focus sharp against the apps that pull you in. I first built it in FlutterFlow in 2024 and launched it three times, then started again in 2026 from new research and rebuilt it in SwiftUI."
       ],
       flow: {
         nodes: [
           { label: "Research", sub: "Who it's for, why they fall off" },
-          { label: "Design the solution", sub: "Campaigns, habits, weekly review" },
+          { label: "Design the solution", sub: "Goals, Phases, Reflect and Iterate" },
           { label: "Prototype", sub: "Paper lo-fi, then Figma hi-fi" },
-          { label: "Build", sub: "SwiftUI, widgets, analytics" },
+          { label: "Build", sub: "SwiftUI, widgets, Screen Time" },
           { label: "Watch people use it", sub: "Fix what confuses them" },
           { label: "Send a build out", sub: "TestFlight, feedback, the funnel" }
         ],
         loop: { from: 4, to: 6, label: "Each test round ends in a new build" }
       },
-      media: ["Screenshot: today's habits in the Arena", "Screenshot: the Journey map", "Screenshot: Reflect and Iterate", "Screenshot: the first version, 2024"],
-      problems: [
-        { problem: "Streaks turn one missed day into guilt, and guilt makes people quit.", fix: "Elevated has no streaks. A missed habit is something to learn from at the weekly review, and progress marks only ever go up.", draft: true },
-        { problem: "In the first watched session of the new version, people got confused in places.", fix: "Listed each confusion and fixed them, then ran two more watched sessions to check the fixes worked before sending the build out.", draft: true },
-        { problem: "The app kept its game words, like Arena, Journey and Kit, but lost the character who explained them, so new users see the words with nothing saying why.", fix: "Deciding, from this round's feedback, between no character, a consistent voice, or a character.", draft: true },
-        { problem: "The first version's testers got lost in the navigation and the walkthrough.", fix: "Reworked the walkthrough and onboarding, then relaunched with the refined flow and a clearer interface.", draft: true }
+      media: [
+        { src: "assets/projects/elevated-arena.png", caption: "The Arena: today's habits under the Coaching card" },
+        { src: "assets/projects/elevated-journey.png", caption: "The Journey: each Goal as a road of Phases" },
+        { src: "assets/projects/elevated-kit.png", caption: "The Kit: Clarity's marks forge the Helmet" },
+        { src: "assets/projects/elevated-sword.png", caption: "The Sword: Sharpness, made of Dopamine and Willpower" }
       ],
+      // Product decisions replace the problem/fix list for Elevated (Talin, 8 Dec 2026).
+      decisions: [
+        { head: "Changing what the app is about before launch", body: "Early testers used it like one more habit tracker. That couldn't test what the app is really for: helping young men take back control of their attention. So before launching I added a focus feature that uses Screen Time. It shows what the apps you pick cost your focus and puts a pause in front of them." },
+        { head: "Deciding how to judge it while it's early", body: "With a small group of testers, standard retention numbers say very little. I picked one plain test for each build: does someone log a habit on 4 of their first 7 days? I also watch people use it, because that shows why they get stuck. It's still too early for the numbers to settle what works, so for now they guide what I look at next." },
+        { head: "Keeping the first version small", body: "The first release is three starter Goals, for the mind, the body and the foundation, and it works if someone finishes one. Ideas I wanted but couldn't test yet, like a 3D map, setting your own values and a community, went on a list for later instead of into the build. When dates slipped, I cut scope instead of adding time." }
+      ],
+      problems: [],
       findings: [
-        { head: "Watching shows why; the numbers show whether.", body: "A watched session tells me why someone is confused. Sending the build out tells me whether they come back, measured as logging a habit on four of their first seven days.", draft: true },
-        { head: "Each launch changed the app.", body: "The second and third launches of the first version shipped changes that came out of the feedback from the one before.", draft: true },
+        { head: "People ask what they get before how it works.", body: "Screens that explained the system did not answer the question testers kept asking: what does this do for me?", draft: true },
         { todo: "Your own words: what did Elevated teach you about product decisions that you did not know going in?" }
       ],
       skills: [
-        { id: "swiftui", how: "The whole app and its three home-screen widgets" },
-        { id: "swift", how: "App logic, local data and reminders" },
+        { id: "swiftui", how: "The whole app, three home-screen widgets and the Sword's screens" },
+        { id: "swift", how: "App logic, local data, reminders, and the Sword's scoring as a Swift package" },
         { id: "firebase", how: "Analytics, from onboarding to the first habit logged; the first version's back end" },
-        { id: "ai", how: "Coding agents build from my requirements and designs; I review and test every build" },
+        { id: "ai", how: "Coding agents build from my specs and designs; I review and test every build" },
         { id: "figma", how: "Hi-fi designs and the design system" },
         { id: "research", how: "Research into who it's for, watched sessions and TestFlight feedback" },
         { id: "wireframing", how: "Paper lo-fi for every user flow" },
         { id: "uidesign", how: "A game-inspired interface, from the first version to the rebuild" },
+        { id: "testing", how: "Unit tests for the Sword's engine, and a tester round for each build" },
+        { id: "pm", how: "Phases, deadlines and decisions in one tracker" },
         { id: "flutterflow", how: "The first version, 2024 to 2025" },
         { id: "xcode", how: "Builds and TestFlight releases" }
       ]
     },
     {
       id: "ecg",
-      title: "Home ECG for Children",
+      title: "Baymo", // was "Home ECG for Children"; renamed by Talin, 2 Dec 2026. The rest of its content is updated later.
       kind: "Heart-monitoring app for children",
       type: "Apple Developer Academy project",
       years: "2026 to now",

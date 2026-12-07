@@ -228,7 +228,8 @@ a.chip:hover { color: var(--ink); border-color: var(--ink-3); background: var(--
 }
 
 /* ───────────── Hero ───────────── */
-.hero { padding-block: clamp(64px, 10vw, 152px) clamp(80px, 11vw, 168px); }
+/* The skills follow close under the headline, so both show without scrolling. */
+.hero { padding-block: clamp(56px, 8vw, 128px) clamp(40px, 4.5vw, 72px); }
 .hero-h { max-width: 13.6em; font-size: clamp(2.5rem, 5.2vw, 4.75rem); line-height: 1.02; letter-spacing: -.035em; }
 
 /* ───────────── The sheet ───────────── */
@@ -247,14 +248,66 @@ a.chip:hover { color: var(--ink); border-color: var(--ink-3); background: var(--
 .shead { border-top: 1px solid var(--line); padding: 2px 0 28px; }
 .stitle { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1; letter-spacing: -.032em; text-box: trim-both cap alphabetic; }
 
-/* Facts */
-.facts { display: grid; border-bottom: 1px solid var(--line); }
-.facts > div { display: grid; align-content: start; }
-.facts dd { padding: 14px var(--pad) 26px; font-size: .9375rem; line-height: 1.45; text-wrap: pretty; overflow-wrap: anywhere; }
-@media (min-width: 560px) {
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .facts > div:nth-child(even) { border-left: 1px solid var(--line); }
+/* The skill row right under the headline, after Talin's reference: an icon in a soft square, the skill, then its
+   tools in grey. Pointed at, tapped or focused, a skill shows a small popup of the projects it was used in. */
+.krow { display: grid; border-block: 1px solid var(--line); }
+.kitem { position: relative; }
+.kitem + .kitem { border-top: 1px solid var(--line); }
+.ktrig { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 22px var(--pad) 24px; text-align: left; }
+.kicon {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink-2);
+  transition: color .2s, border-color .2s;
 }
+.ktxt { display: grid; gap: 3px; padding-top: 2px; }
+.ktitle { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; }
+.ktools { font-size: .875rem; line-height: 1.45; color: var(--ink-3); text-wrap: pretty; }
+.kitem.is-open .kicon, .kitem:has(:focus-visible) .kicon { color: var(--red); border-color: var(--red); }
+.kitem > .pop { left: calc(var(--pad) + 58px); top: calc(100% - 12px); }
+@media (hover: hover) {
+  .kitem:hover .kicon { color: var(--red); border-color: var(--red); }
+}
+@media (min-width: 560px) {
+  .krow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kitem:nth-child(2) { border-top: 0; }
+  .kitem:nth-child(even) { border-left: 1px solid var(--line); }
+}
+@media (min-width: 1040px) {
+  .krow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kitem + .kitem { border-top: 0; border-left: 1px solid var(--line); }
+  /* the line between the first two is the long vertical, so it is not drawn twice */
+  .kitem:nth-child(2) { border-left: 0; }
+  .ktrig { padding: 28px var(--pad) 30px; }
+}
+
+/* The popup. It touches its skill, so the pointer can move into it without it closing. */
+.has-pop { position: relative; }
+.pop {
+  position: absolute; z-index: 20; top: 100%; left: -6px;
+  margin-left: var(--shift, 0px); /* set by the script when the popup would run off the screen */
+  display: grid; min-width: 168px; padding: 9px 5px 5px;
+  border: 1px solid var(--line-strong); border-radius: 12px;
+  background: var(--float-bg); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  line-height: 1.3;
+  opacity: 0; visibility: hidden; translate: 0 4px;
+  transition: opacity .15s, translate .2s var(--ease), visibility 0s .2s;
+}
+.has-pop.is-open > .pop, .has-pop:has(:focus-visible) > .pop { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+@media (hover: hover) {
+  .has-pop:hover > .pop { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+}
+.pop-lab { padding: 0 9px 6px; font-size: .6875rem; font-weight: 550; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.pop-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 7px 9px; border-radius: 8px;
+  font-size: .875rem; font-weight: 500; white-space: nowrap; color: var(--ink);
+  transition: background-color .15s, color .15s;
+}
+.pop-link .ico { width: 15px; height: 15px; color: var(--ink-3); transition: transform .25s var(--ease), color .15s; }
+.pop-link:hover, .pop-link:focus-visible { background: var(--tile); color: var(--red); }
+.pop-link:hover .ico, .pop-link:focus-visible .ico { color: var(--red); transform: translate(2px, -2px); }
+.pop-link:focus-visible { outline-offset: -2px; }
 
 /* Projects: a ruled table. Pointed at, a row fills with one colour, edge to edge and rule to rule. */
 .ptable { position: relative; }
@@ -267,18 +320,24 @@ a.chip:hover { color: var(--ink); border-color: var(--ink-3); background: var(--
 .t-what { grid-column: 1 / -1; font-size: .9375rem; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
 .t-role { grid-column: 1 / -1; font-size: .8125rem; line-height: 1.4; color: var(--ink-3); }
 .t-built { display: none; }
-/* The arrow says a row opens. Touch screens always show it; with a mouse it appears on the hovered row. */
+/* The arrow says a row opens, so it always shows; on a hovered row it turns white with the fill and points on. */
 .t-go { grid-area: 1 / 3; align-self: baseline; display: flex; translate: 0 3px; color: var(--ink-3); }
 .t-go .ico { width: 16px; height: 16px; }
 .trow:has(.trow-link:focus-visible) { z-index: 0; background: var(--hi); }
 .trow-link:focus-visible { outline: 2px solid var(--on-hi); outline-offset: -4px; }
 .trow:has(.trow-link:focus-visible) * { color: var(--on-hi); }
 
-/* Skills: four plain lists */
+/* Skills: four plain lists. A skill used in a project lights up and shows its popup. */
 .sgrid { display: grid; border-bottom: 1px solid var(--line); }
 .sgroup { display: grid; align-content: start; }
 .slist { padding: 14px var(--pad) 30px; font-size: .9375rem; line-height: 1.9; }
-.slist .is-on { color: var(--red); }
+.slist li { width: fit-content; }
+.sk { display: inline-block; text-align: left; transition: color .15s; }
+.slist .has-pop .sk { cursor: pointer; }
+.slist .is-on .sk, .slist .is-open .sk { color: var(--red); }
+@media (hover: hover) {
+  .slist .has-pop:hover .sk { color: var(--red); }
+}
 @media (min-width: 560px) {
   .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sgroup:nth-child(even) { border-left: 1px solid var(--line); }
@@ -313,12 +372,6 @@ a.chip:hover { color: var(--ink); border-color: var(--ink-3); background: var(--
 .colophon { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 16px var(--pad) 40px; font-size: .8125rem; color: var(--ink-3); }
 
 @media (min-width: 1040px) {
-  .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  /* the second column's left edge is the long vertical, so it is not drawn twice */
-  .facts > div:nth-child(even) { border-left: 0; }
-  .facts > div:nth-child(n + 3) { border-left: 1px solid var(--line); }
-  .facts dd { padding: 18px var(--pad) 40px; }
-
   .shead { min-height: clamp(150px, 13.6vw, 196px); padding-bottom: 0; }
 
   .cl { display: block; position: absolute; z-index: 2; top: 0; bottom: 0; left: calc(var(--x) / 12 * 100%); width: 1px; background: var(--line); pointer-events: none; }
@@ -371,8 +424,6 @@ a.chip:hover { color: var(--ink); border-color: var(--ink-3); background: var(--
   /* A filled row sits under its neighbours, so the tails of letters hanging over its top stay whole. */
   .trow:hover { z-index: 0; background: var(--hi); }
   .trow:hover * { color: var(--on-hi); }
-  .t-go { visibility: hidden; }
-  .trow:hover .t-go, .trow:has(.trow-link:focus-visible) .t-go { visibility: visible; }
 }
 
 /* ───────────── Project page ───────────── */
@@ -422,6 +473,40 @@ a.chip:hover { color: var(--ink); border-color: var(--ink-3); background: var(--
 @media (min-width: 700px) { .p-hero, .p-hero.shot { aspect-ratio: 16 / 9; } }
 .p-hero.shot { margin-top: clamp(36px, 5.5vw, 80px); border-radius: clamp(18px, 2.2vw, 32px); }
 
+/* Poster header (Elevated): the app icon and its one-line message, with four screens rising from the bottom.
+   Always dark, like the app, in both themes. */
+.p-hero.poster {
+  position: relative; display: grid; align-content: start; aspect-ratio: auto;
+  color: #f7f8f8;
+  background: radial-gradient(120% 90% at 78% 100%, #1d1e22 0%, #000 62%);
+}
+.poster-head { position: relative; z-index: 5; display: flex; align-items: flex-start; gap: 16px; padding: 24px 22px 0; }
+.poster-icon { flex: none; width: 56px; height: 56px; border-radius: 22.5%; border: 1px solid rgba(255, 255, 255, .16); }
+.poster-name { display: block; font-size: .8125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #8a8f98; }
+.poster-line { margin-top: 6px; font-size: 1.375rem; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.poster-phones { position: relative; margin-top: 24px; aspect-ratio: 4 / 3; overflow: hidden; }
+.poster-phones img {
+  position: absolute; left: calc(3% + var(--i) * 21.5%); top: var(--y, 8%); width: 29%; height: auto;
+  border-radius: 13% / 6%; border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, .9);
+}
+.poster-phones img:nth-child(1) { --y: 14%; z-index: 1; }
+.poster-phones img:nth-child(2) { --y: 4%; z-index: 2; }
+.poster-phones img:nth-child(3) { --y: 18%; z-index: 3; }
+.poster-phones img:nth-child(4) { --y: 8%; z-index: 4; }
+@media (min-width: 700px) {
+  .p-hero.poster { display: block; aspect-ratio: 16 / 9; }
+  .poster-head { flex-direction: column; gap: 22px; max-width: 42%; padding: clamp(28px, 4.4vw, 64px); }
+  .poster-icon { width: clamp(64px, 6.4vw, 92px); height: clamp(64px, 6.4vw, 92px); }
+  .poster-line { margin-top: 10px; font-size: clamp(1.625rem, 2.9vw, 2.625rem); line-height: 1.12; }
+  .poster-phones { position: absolute; inset: 0 0 0 42%; margin: 0; aspect-ratio: auto; }
+  .poster-phones img { left: calc(var(--i) * 22%); width: 32%; }
+  .poster-phones img:nth-child(1) { --y: 20%; }
+  .poster-phones img:nth-child(2) { --y: 8%; }
+  .poster-phones img:nth-child(3) { --y: 26%; }
+  .poster-phones img:nth-child(4) { --y: 14%; }
+}
+
 .p-intro {
   display: grid; gap: 1.1em;
   padding-top: clamp(36px, 5vw, 72px);
@@ -462,6 +547,19 @@ a.chip:hover { color: var(--ink); border-color: var(--ink-3); background: var(--
   background-color: var(--bg);
 }
 .shot span { padding: 4px 8px; border-radius: 8px; background: var(--bg); }
+/* Real phone screenshots: one row, a swipeable row on small screens */
+.shots.has-shots { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
+.shot-img img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: clamp(16px, 2.4vw, 28px); background: #000; }
+.shot-img figcaption { margin-top: 10px; font-size: .8125rem; line-height: 1.35; color: var(--ink-2); text-wrap: pretty; }
+@media (max-width: 599px) {
+  .shots.has-shots {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 62%;
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scrollbar-width: none;
+  }
+  .shots.has-shots::-webkit-scrollbar { display: none; }
+  .shot-img { scroll-snap-align: start; }
+}
 
 /* Soft tiles: numbers and findings */
 .ptiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
@@ -614,11 +712,49 @@ a.chip:hover { color: var(--ink); border-color: var(--ink-3); background: var(--
 .next:hover .go { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .next:hover .go .ico { transform: translateX(3px); }
 
+/* ───────────── Small responses ───────────── */
+/* Each one answers something the visitor just did; nothing moves on its own. */
+
+/* The top bar's underline moves to the section on screen. */
+.nav a { position: relative; }
+.nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px;
+  background: currentColor; transform: scaleX(0); transform-origin: left center;
+  transition: transform .3s var(--ease);
+}
+.nav a[aria-current]::after { transform: scaleX(1); }
+
+/* Buttons give a little under a press. */
+.btn, .iconbtn { transition: background-color .2s, color .2s, border-color .2s, transform .12s var(--ease); }
+.btn:active, .iconbtn:active { transform: scale(.96); }
+
+/* Copied: the icon turns into a tick and the button goes red for a moment. */
+.btn.is-done { border-color: var(--red); color: var(--red); }
+.btn.is-done .ico { animation: pop .35s var(--ease); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+
+/* A hovered project row's arrow points on, up and out. */
+.t-go .ico { transition: transform .3s var(--ease); }
+@media (hover: hover) {
+  .trow:hover .t-go .ico { transform: translate(2px, -2px); }
+}
+
+/* Project pages: a thin red line across the top fills as you read. */
+.readbar { display: none; }
+@supports (animation-timeline: scroll()) {
+  .readbar {
+    display: block; position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--red); transform-origin: left center;
+    animation: read linear both; animation-timeline: scroll(root);
+  }
+}
+@keyframes read { from { transform: scaleX(0); } }
+
 /* ───────────── Motion ───────────── */
 @media (prefers-reduced-motion: no-preference) {
   /* One authored moment: on first load the headline settles, then the facts */
   .is-first .hero-h { animation: settle 1s var(--ease) .1s both; }
-  .is-first .facts { animation: settle 1s var(--ease) .3s both; }
+  .is-first .krow { animation: settle 1s var(--ease) .3s both; }
 
   ::view-transition-old(root) { animation: vt-out .16s ease both; }
   ::view-transition-new(root) { animation: vt-in .4s var(--ease) both; }
@@ -630,4 +766,5 @@ a.chip:hover { color: var(--ink); border-color: var(--ink-3); background: var(--
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  .readbar { animation-duration: auto !important; }
 }

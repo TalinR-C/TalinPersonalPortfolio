@@ -53,7 +53,7 @@ window.TIMELINES = {
     {
       "date": "2026-08",
       "title": "Solution design",
-      "desc": "Designed campaigns, if-then habits, the night-before setup and the weekly review.",
+      "desc": "Designed the three fundamental Goals, if-then habits, the night-before setup, and Reflect and Iterate at the end of each seven-day Phase, with the Knight's armour as the record of what you've done.",
       "status": "completed"
     },
     {
@@ -72,6 +72,18 @@ window.TIMELINES = {
       "date": "2026-10",
       "title": "Testing with real users",
       "desc": "Watched sessions, fixes for what confused people, then new builds sent out on TestFlight in rounds.",
+      "status": "completed"
+    },
+    {
+      "date": "2026-10",
+      "title": "The Sword",
+      "desc": "Designed and built a Screen Time feature: Sharpness shows what the apps you pick cost your focus, and a Shield sits over them. Merged into the app in December.",
+      "status": "completed"
+    },
+    {
+      "date": "2026-12",
+      "title": "App Store submission",
+      "desc": "Submitting the app for App Store review, with launch on approval.",
       "status": "in_progress"
     }
   ],
