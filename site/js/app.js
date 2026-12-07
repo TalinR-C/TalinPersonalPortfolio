@@ -40,6 +40,10 @@
     close: ico('<path d="M6.500 6.500 17.500 17.500M17.500 6.500 6.500 17.500"/>'),
     chevron: ico('<path d="m6 9 6 6 6-6"/>'),
     alert: '<svg class="ico ico-alert" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7.2v6" fill="none" stroke="var(--on-red)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.2" fill="var(--on-red)"/></svg>',
+    doc: ico('<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4M9.5 12h5M9.5 15.5h5"/>'),
+    spark: ico('<path d="M11 4.500 12.600 9 17 10.500 12.600 12 11 16.500 9.400 12 5 10.500 9.400 9z"/><path d="m17.500 15 .7 1.800 1.800.7-1.800.7-.7 1.800-.7-1.800-1.800-.7 1.800-.7z"/>'),
+    phone: ico('<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 17.500h2"/>'),
+    model: ico('<circle cx="6" cy="7" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="12" r="2"/><path d="m7.900 7.800 8.200 3.400M7.900 16.200l8.200-3.400"/>'),
     loop: ico('<path d="M20 11A8 8 0 0 0 6 6.500L4 8.500"/><path d="M4 4v4.500h4.500"/><path d="M4 13a8 8 0 0 0 14 4.500l2-2"/><path d="M20 20v-4.500h-4.500"/>')
   };
 
@@ -52,6 +56,13 @@
     const [y, m] = ym.split("-").map(Number);
     return `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`;
   };
+
+  // A skill's popup lists the projects it was used in. It opens on hover, on keyboard focus, or with a tap.
+  const pop = (list) => list.length ? `
+    <div class="pop">
+      <span class="pop-lab">Used in</span>
+      ${list.map((p) => `<a class="pop-link" href="#/project/${p.id}"><span>${esc(p.title)}</span>${I.out}</a>`).join("")}
+    </div>` : "";
 
   /* ── Home ── */
   // The page below the headline is one sheet: a line down each side, and one more line a quarter of the way in
@@ -80,10 +91,16 @@
 
     <div class="wrap">
       <div class="sheet run">
-        <dl class="facts">
-          ${P.facts.map((f) => `<div><dt class="band lab">${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join("")}
-          <div><dt class="band lab">Contact</dt><dd><a class="textlink" href="mailto:${P.email}">${esc(P.email)}</a></dd></div>
-        </dl>
+        <ul class="krow" aria-label="What I do">
+          ${P.focus.map((k) => `
+            <li class="kitem has-pop">
+              <button type="button" class="ktrig" aria-expanded="false">
+                <span class="kicon">${I[k.icon]}</span>
+                <span class="ktxt"><b class="ktitle">${esc(k.title)}</b><span class="ktools">${esc(k.tools.join(" · "))}</span></span>
+              </button>
+              ${pop(k.projects.map((id) => pById[id]))}
+            </li>`).join("")}
+        </ul>
 
         <section class="sec" id="projects" data-spy="projects">
           <header class="shead"><h2 class="stitle">Projects</h2></header>
@@ -100,7 +117,13 @@
             ${D.skillGroups.map((g) => `
               <div class="sgroup">
                 <h3 class="band lab">${esc(g.name)}</h3>
-                <ul class="slist">${skills.filter((x) => x.group === g.id).map((x) => `<li data-skill="${x.id}"${x.id === state.skill ? ' class="is-on"' : ""}>${esc(x.name)}</li>`).join("")}</ul>
+                <ul class="slist">${skills.filter((x) => x.group === g.id).map((x) => {
+                  const used = usedIn(x.id);
+                  const cls = [x.id === state.skill && "is-on", used.length && "has-pop"].filter(Boolean).join(" ");
+                  return `<li data-skill="${x.id}"${cls ? ` class="${cls}"` : ""}>${used.length
+                    ? `<button type="button" class="sk" aria-expanded="false">${esc(x.name)}</button>${pop(used)}`
+                    : `<span class="sk">${esc(x.name)}</span>`}</li>`;
+                }).join("")}</ul>
               </div>`).join("")}
           </div>
         </section>
@@ -178,6 +201,32 @@
 
   const metaValue = (v) => (v && typeof v === "object" ? note(v.todo) : esc(v));
 
+  // A project header drawn as a small poster: the app icon and one-line message, with the app's screens below.
+  const poster = (p) => `
+    <figure class="p-hero poster">
+      <div class="poster-head">
+        <img class="poster-icon" src="${p.poster.icon}" alt="" width="64" height="64">
+        <div>
+          <span class="poster-name">${esc(p.title)}</span>
+          <p class="poster-line">${esc(p.poster.line)}</p>
+        </div>
+      </div>
+      <div class="poster-phones" aria-hidden="true">
+        ${p.poster.shots.map((src, i) => `<img src="${src}" alt="" style="--i:${i}" decoding="async">`).join("")}
+      </div>
+      <figcaption class="sr">${esc(p.title)}: ${esc(p.poster.line)}</figcaption>
+    </figure>`;
+
+  // A media item is a placeholder string (mockup only) or { src, caption } for a real image (shown live too).
+  const media = (items) => {
+    const shown = items.filter((m) => typeof m === "object" || !live);
+    if (!shown.length) return "";
+    const hasShots = shown.some((m) => typeof m === "object");
+    return `<div class="shots${hasShots ? " has-shots" : ""}">${shown.map((m) => (typeof m === "object"
+      ? `<figure class="shot-img"><img src="${m.src}" alt="${esc(m.caption)}" loading="lazy" decoding="async"><figcaption>${esc(m.caption)}</figcaption></figure>`
+      : `<div class="shot"><span>${esc(m)}</span></div>`)).join("")}</div>`;
+  };
+
   const viewProject = (p) => {
     const i = projects.indexOf(p);
     const next = projects[(i + 1) % projects.length];
@@ -185,13 +234,14 @@
     const findings = live ? p.findings.filter((f) => !f.todo) : p.findings;
     const skillLinks = p.skills.map((s) => `<a class="textlink" href="#/skills/${s.id}">${esc(sById[s.id].name)}</a>`).join(", ");
     return `
+    <div class="readbar" aria-hidden="true"></div>
     <article class="project">
       <header class="wrap phead">
         <div class="pcol">
           <h1 class="p-title">${esc(p.title)}</h1>
           <p class="lede p-summary">${esc(p.summary)}</p>
         </div>
-        ${p.cover
+        ${p.poster ? poster(p) : p.cover
           ? `<figure class="p-hero">${cover(p, `${p.title} cover image`).replace(' loading="lazy"', "")}</figure>`
           : live ? "" : `<figure class="p-hero shot"><span>${esc(p.coverTodo || "Cover image")}</span></figure>`}
       </header>
@@ -216,7 +266,7 @@
           <section class="psec">
             <h2>Abstract</h2>
             <div class="ptext">${p.abstract.map((t) => `<p>${esc(t)}</p>`).join("")}</div>
-            ${live ? "" : `<div class="shots">${p.media.map((m) => `<div class="shot"><span>${esc(m)}</span></div>`).join("")}</div>`}
+            ${media(p.media)}
           </section>
 
           <section class="psec">
@@ -225,6 +275,15 @@
             ${timeline(p)}
           </section>
 
+          ${p.decisions ? `
+          <section class="psec">
+            <h2>Product decisions</h2>
+            <div class="ptiles">
+              ${p.decisions.map((d) => `<div class="ptile"><b>${esc(d.head)}</b><p>${esc(d.body)}${d.draft ? note() : ""}</p></div>`).join("")}
+            </div>
+          </section>` : ""}
+
+          ${p.problems && p.problems.length ? `
           <section class="psec">
             <h2>Problems, and what I did about them</h2>
             <ul class="ppanel">
@@ -237,7 +296,7 @@
                   </div>
                 </li>`).join("")}
             </ul>
-          </section>
+          </section>` : ""}
 
           ${findings.length ? `
           <section class="psec">
@@ -337,6 +396,29 @@
     $$(".slist [data-skill]").forEach((li) => li.classList.toggle("is-on", li.dataset.skill === id));
   };
 
+  /* ── Skill popups: a tap or click opens one and closes the rest ── */
+  const closePops = (except) => {
+    $$(".has-pop.is-open").forEach((li) => {
+      if (li === except) return;
+      li.classList.remove("is-open");
+      $("button", li).setAttribute("aria-expanded", "false");
+    });
+  };
+
+  // Before a popup shows, nudge it sideways if it would run past either edge of the screen.
+  const placePop = (li) => {
+    const pop = $(".pop", li);
+    if (!pop) return;
+    pop.style.removeProperty("--shift");
+    const r = pop.getBoundingClientRect();
+    const edge = 12;
+    const shift = r.right > innerWidth - edge ? innerWidth - edge - r.right : r.left < edge ? edge - r.left : 0;
+    if (shift) pop.style.setProperty("--shift", `${Math.round(shift)}px`);
+  };
+  const popAt = (e) => { const li = e.target.closest?.(".has-pop"); if (li && !li.contains(e.relatedTarget)) placePop(li); };
+  document.addEventListener("mouseover", popAt);
+  document.addEventListener("focusin", popAt);
+
   /* ── Router ── */
   const parse = () => {
     const [a, b] = location.hash.replace(/^#\/?/, "").split("/");
@@ -429,19 +511,41 @@
   };
 
   /* ── Events ── */
-  const flash = (btn, text) => {
+  // After a copy the icon becomes a tick and the label says so, then both go back.
+  const flash = (btn, text, ok) => {
+    if (btn.dataset.busy) return;
+    btn.dataset.busy = "1";
     const label = $("span", btn);
-    const before = label.textContent;
+    const icon = $("svg", btn);
+    const before = { text: label.textContent, icon: icon.outerHTML };
     label.textContent = text;
-    setTimeout(() => { label.textContent = before; }, 1600);
+    if (ok) { icon.outerHTML = I.check; btn.classList.add("is-done"); }
+    setTimeout(() => {
+      label.textContent = before.text;
+      $("svg", btn).outerHTML = before.icon;
+      btn.classList.remove("is-done");
+      delete btn.dataset.busy;
+    }, 1600);
   };
 
   document.addEventListener("click", (e) => {
     const copy = e.target.closest("[data-copy]");
     if (copy) {
-      navigator.clipboard.writeText(copy.dataset.copy).then(() => flash(copy, "Copied"), () => flash(copy, "Copy failed"));
+      navigator.clipboard.writeText(copy.dataset.copy).then(() => flash(copy, "Copied", true), () => flash(copy, "Copy failed"));
       return;
     }
+
+    const trig = e.target.closest(".has-pop > button");
+    if (trig) {
+      const li = trig.parentElement;
+      const open = !li.classList.contains("is-open");
+      closePops(li);
+      if (open) placePop(li);
+      li.classList.toggle("is-open", open);
+      trig.setAttribute("aria-expanded", String(open));
+      return;
+    }
+    if (!e.target.closest(".pop")) closePops();
 
     const link = e.target.closest('a[href^="#/"]');
     if (link) {
@@ -468,6 +572,7 @@
   window.addEventListener("resize", () => { fitName(); syncMockbar(); });
   window.addEventListener("scroll", syncMockbar, { passive: true });
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $(".has-pop.is-open")) { closePops(); return; }
     if (e.key === "Escape" && root.dataset.view === "project" && !e.defaultPrevented) { linkNav = true; location.hash = "#/projects"; }
   });
 
